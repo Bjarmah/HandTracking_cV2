@@ -150,8 +150,17 @@ def run_hand_tracking():
                     
             p1_stabilized_gesture = stabilize_gesture(p1_gesture_history, hand1)
             p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)        
-                        
             
+            #Waiting until players have stabilized gestures to start the countdown
+            if game_state == "WAITING":
+                game_result = "Waiting for players to show gestures"
+                
+                if p1_stabilized_gesture != "Unknown" and p2_stabilized_gesture != "Unknown":
+                    game_state = "COUNTDOWN"
+                    countdown_start_time = time.monotonic()
+                    game_result = "Get Ready!"       
+            
+            #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
 
             #Display the hand gestures and game status on the frame
