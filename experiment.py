@@ -33,6 +33,10 @@ def is_finger_extended(handlandmarks):
     wrist = lm[0]
     return [distance(lm[tip], wrist) > distance(lm[pip], wrist) * EXTENDED_RATIO for tip, pip in FINGER]
 
+def is_ready_gesture(hand_landmarks):
+    fingers = is_finger_extended(hand_landmarks)
+    return fingers
+
 #determine the hand gesture based on the status of each finger
 def hand_status(hand_landmarks):
     index, middle, ring, pinky = is_finger_extended(hand_landmarks)
