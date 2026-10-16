@@ -128,7 +128,10 @@ def run_hand_tracking():
             
             game_result = ""
             hand1 = "Unknown"
-            hand2 = "Unknown"   
+            hand2 = "Unknown" 
+            
+            p1_ready = False
+            p2_ready = False  
             
             frame = cv2.flip(frame, 1)
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
