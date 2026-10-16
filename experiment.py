@@ -16,6 +16,7 @@ EXTENDED_RATIO = 1.15
 #Round timing
 COUNT_DOWN = 3
 RESULT_DISPLAY_TIME = 3
+READY_HOLD_TIME = 1.0 
 
 #Gesture Stabilisation Via Frames
 GESTURE_WINDOW = 5
@@ -35,7 +36,7 @@ def is_finger_extended(handlandmarks):
 
 def is_ready_gesture(hand_landmarks):
     fingers = is_finger_extended(hand_landmarks)
-    return fingers
+    return all(fingers)
 
 #determine the hand gesture based on the status of each finger
 def hand_status(hand_landmarks):
@@ -108,6 +109,7 @@ def run_hand_tracking():
     round_hand1 = "Unknown"
     round_hand2 = "Unknown"
     game_result = ""
+    ready_start_time = None  # Track the time when both players are ready
     
     if not cam.isOpened():
         print("Error: Phone couldnt broadcast video")
@@ -152,8 +154,10 @@ def run_hand_tracking():
             
                 if player_num == 1:
                     hand1 = hand_status(hand_landmarks)
+                    p1_ready = is_ready_gesture(hand_landmarks)
                 else:
                     hand2 = hand_status(hand_landmarks)
+                    p2_ready = is_ready_gesture(hand_landmarks)
                     
             p1_stabilized_gesture = stabilize_gesture(p1_gesture_history, hand1)
             p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)        
