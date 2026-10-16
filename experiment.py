@@ -83,7 +83,7 @@ def assign_players(multi_hand_landmarks):
     return[]
 
 def score_panel_background(frame):
-    panel_width = min(400, frame.shape[1])
+    panel_width = min(430, frame.shape[1])
     panel_height = min(145, frame.shape[0])
     
     roi = frame[0:panel_height, 0:panel_width]
@@ -164,12 +164,17 @@ def run_hand_tracking():
             
             #Waiting until players have stabilized gestures to start the countdown
             if game_state == "WAITING":
-                game_result = "Waiting for players...."
+                game_result = "Show Open Hands to Start"
                 
-                if p1_stabilized_gesture != "Unknown" and p2_stabilized_gesture != "Unknown":
-                    game_state = "COUNTDOWN"
-                    countdown_start_time = time.monotonic()
-                    game_result = "Get Ready!"  
+                if p1_ready and p2_ready:
+                    if ready_start_time is None:
+                        ready_start_time = time.monotonic()
+                    elif time.monotonic()-ready_start_time >= READY_HOLD_TIME:
+                        game_status ="COUNTDOWN"
+                        countdown_start_time = time.monotonic()
+                        game_result = "Get Ready!!"
+                        
+                    
             
             #Once the countdown starts, display the countdown timer and determine the game result when the countdown ends``  
             elif game_state == "COUNTDOWN":
