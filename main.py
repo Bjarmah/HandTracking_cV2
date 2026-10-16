@@ -16,11 +16,18 @@ EXTENDED_RATIO = 1.15
 #Round timing
 COUNT_DOWN = 3
 RESULT_DISPLAY_TIME = 3
+READY_HOLD_TIME = 1.0 
 
 #Gesture Stabilisation Via Frames
 GESTURE_WINDOW = 5
 MIN_GESTURE_VOTES = 4
 
+#Colors
+P1_COLOUR = (255, 170, 60)    # blue
+P2_COLOUR = (60, 120, 255)    # orange
+YELLOW = (0, 220, 255)        # waiting / countdown
+GREEN = (0, 220, 0)           # result
+RED = (0, 0, 255)             # round couldn't be played
 
 #Distance between two points
 def distance(point1, point2):
@@ -32,6 +39,10 @@ def is_finger_extended(handlandmarks):
     lm = handlandmarks.landmark
     wrist = lm[0]
     return [distance(lm[tip], wrist) > distance(lm[pip], wrist) * EXTENDED_RATIO for tip, pip in FINGER]
+
+def is_ready_gesture(hand_landmarks):
+    fingers = is_finger_extended(hand_landmarks)
+    return all(fingers)
 
 #determine the hand gesture based on the status of each finger
 def hand_status(hand_landmarks):
@@ -78,7 +89,7 @@ def assign_players(multi_hand_landmarks):
     return[]
 
 def score_panel_background(frame):
-    panel_width = min(400, frame.shape[1])
+    panel_width = min(520, frame.shape[1])
     panel_height = min(145, frame.shape[0])
     
     roi = frame[0:panel_height, 0:panel_width]
@@ -104,6 +115,7 @@ def run_hand_tracking():
     round_hand1 = "Unknown"
     round_hand2 = "Unknown"
     game_result = ""
+    ready_start_time = None  # Track the time when both players are ready
     
     if not cam.isOpened():
         print("Error: Phone couldnt broadcast video")
@@ -124,7 +136,10 @@ def run_hand_tracking():
             
             game_result = ""
             hand1 = "Unknown"
-            hand2 = "Unknown"   
+            hand2 = "Unknown" 
+            
+            p1_ready = False
+            p2_ready = False  
             
             frame = cv2.flip(frame, 1)
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -145,22 +160,73 @@ def run_hand_tracking():
             
                 if player_num == 1:
                     hand1 = hand_status(hand_landmarks)
+                    p1_ready = is_ready_gesture(hand_landmarks)
                 else:
                     hand2 = hand_status(hand_landmarks)
+                    p2_ready = is_ready_gesture(hand_landmarks)
                     
             p1_stabilized_gesture = stabilize_gesture(p1_gesture_history, hand1)
             p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)        
+            
+            #Waiting until players have stabilized gestures to start the countdown
+            if game_state == "WAITING":
+                game_result = "Show Open Hands to Start"
+                
+                if p1_ready and p2_ready:
+                    if ready_start_time is None:
+                        ready_start_time = time.monotonic()
+                    elif time.monotonic()-ready_start_time >= READY_HOLD_TIME:
+                        game_state ="COUNTDOWN"
+                        countdown_start_time = time.monotonic()
+                        ready_start_time = None
+                        game_result = "Get Ready!!"
                         
-            #Only Determine game result when both players have made a gesture
-            if p1_stabilized_gesture != "Unknown" and p2_stabilized_gesture != "Unknown":
-                game_result = game_status(p1_stabilized_gesture, p2_stabilized_gesture)
-
+                else:
+                    ready_start_time = None    
+                        
+                    
+            
+            #Once the countdown starts, display the countdown timer and determine the game result when the countdown ends``  
+            elif game_state == "COUNTDOWN":
+                elapsed_time = time.monotonic() - countdown_start_time
+                remaining_time = COUNT_DOWN - int(elapsed_time)
+                
+                if remaining_time > 0:
+                    game_result = f"Countdown: {remaining_time}"
+                else:
+                    round_hand1 = p1_stabilized_gesture
+                    round_hand2 = p2_stabilized_gesture
+                    game_result = game_status(round_hand1, round_hand2)
+                    game_state = "RESULT_DISPLAY"
+                    result_display_start_time = time.monotonic()
+            elif game_state == "RESULT_DISPLAY":
+                elapsed_time = time.monotonic() - result_display_start_time
+                game_result = game_status(round_hand1, round_hand2)
+                if elapsed_time >= RESULT_DISPLAY_TIME:
+                    game_state = "WAITING"
+                    countdown_start_time = None
+                    result_display_start_time = None
+                    round_hand1 = "Unknown"
+                    round_hand2 = "Unknown"
+                    game_result = ""
+            #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
+            
+            
+            
+            if "cannot" in game_result:
+                status_color = RED
+            elif game_state == "RESULT_DISPLAY":
+                status_color = GREEN
+            else:
+                status_color = YELLOW
+            
+            
 
             #Display the hand gestures and game status on the frame
-            cv2.putText(frame, f"Player 1: {p1_stabilized_gesture}", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2, cv2.LINE_4)
-            cv2.putText(frame, f"Player 2: {p2_stabilized_gesture}", (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2, cv2.LINE_4)
-            cv2.putText(frame, f"Game Status: {game_result}", (10, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2, cv2.LINE_4)
+            cv2.putText(frame, f"Player 1: {p1_stabilized_gesture}", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, P1_COLOUR, 2, cv2.LINE_AA)
+            cv2.putText(frame, f"Player 2: {p2_stabilized_gesture}", (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.75, P2_COLOUR, 2, cv2.LINE_AA)
+            cv2.putText(frame, f"Game Status: {game_result}", (10, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.6, status_color, 2, cv2.LINE_AA)
             #This finally displays the frame with the hand tracking and game status
             cv2.imshow("Hand Tracking , Now ROCK PAPER SCISSORS", frame)        
                     
