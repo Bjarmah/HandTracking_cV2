@@ -159,7 +159,8 @@ def run_hand_tracking():
                     game_state = "COUNTDOWN"
                     countdown_start_time = time.monotonic()
                     game_result = "Get Ready!"  
-                    
+            
+            #Once the countdown starts, display the countdown timer and determine the game result when the countdown ends``  
             elif game_state == "COUNTDOWN":
                 elapsed_time = time.monotonic() - countdown_start_time
                 remaining_time = COUNT_DOWN - int(elapsed_time)
@@ -172,7 +173,16 @@ def run_hand_tracking():
                     game_result = game_status(round_hand1, round_hand2)
                     game_state = "RESULT_DISPLAY"
                     result_display_start_time = time.monotonic()
-            
+            elif game_state == "RESULT_DISPLAY":
+                elapsed_time = time.monotonic() - result_display_start_time
+                game_result = game_status(round_hand1, round_hand2)
+                if elapsed_time >= RESULT_DISPLAY_TIME:
+                    game_state = "WAITING"
+                    countdown_start_time = None
+                    result_display_start_time = None
+                    round_hand1 = "Unknown"
+                    round_hand2 = "Unknown"
+                    game_result = ""
             #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
 
