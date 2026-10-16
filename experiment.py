@@ -22,6 +22,12 @@ READY_HOLD_TIME = 1.0
 GESTURE_WINDOW = 5
 MIN_GESTURE_VOTES = 4
 
+#Colors
+P1_COLOUR = (255, 170, 60)    # blue
+P2_COLOUR = (60, 120, 255)    # orange
+YELLOW = (0, 220, 255)        # waiting / countdown
+GREEN = (0, 220, 0)           # result
+RED = (0, 0, 255)             # round couldn't be played
 
 #Distance between two points
 def distance(point1, point2):
@@ -170,7 +176,7 @@ def run_hand_tracking():
                     if ready_start_time is None:
                         ready_start_time = time.monotonic()
                     elif time.monotonic()-ready_start_time >= READY_HOLD_TIME:
-                        game_status ="COUNTDOWN"
+                        game_state ="COUNTDOWN"
                         countdown_start_time = time.monotonic()
                         ready_start_time = None
                         game_result = "Get Ready!!"
