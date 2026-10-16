@@ -153,12 +153,15 @@ def run_hand_tracking():
             
             #Waiting until players have stabilized gestures to start the countdown
             if game_state == "WAITING":
-                game_result = "Waiting for players to show gestures"
+                game_result = "Waiting for players...."
                 
                 if p1_stabilized_gesture != "Unknown" and p2_stabilized_gesture != "Unknown":
                     game_state = "COUNTDOWN"
                     countdown_start_time = time.monotonic()
-                    game_result = "Get Ready!"       
+                    game_result = "Get Ready!"  
+                    
+            elif game_state == "COUNTDOWN":
+                game_result = "Get Ready!"   
             
             #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
