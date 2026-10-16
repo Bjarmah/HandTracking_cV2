@@ -172,7 +172,11 @@ def run_hand_tracking():
                     elif time.monotonic()-ready_start_time >= READY_HOLD_TIME:
                         game_status ="COUNTDOWN"
                         countdown_start_time = time.monotonic()
+                        ready_start_time = None
                         game_result = "Get Ready!!"
+                        
+                else:
+                    ready_start_time = None    
                         
                     
             
