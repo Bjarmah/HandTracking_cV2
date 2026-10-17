@@ -101,7 +101,7 @@ def score_panel_background(frame):
 #Main Function
 def run_hand_tracking():
     #Opening Video Capture
-    cam = cv2.VideoCapture(1)
+    cam = cv2.VideoCapture(0)
 
     p1_gesture_history = deque(maxlen=GESTURE_WINDOW)
     p2_gesture_history = deque(maxlen=GESTURE_WINDOW)
