@@ -58,13 +58,11 @@ def hand_status(hand_landmarks):
 #Stabilize the detected gestures over a window of frames to reduce noise and misdetections
 def stabilize_gesture(history, new_gesture):
     history.append(new_gesture)
-    
     for gesture in ["Rock", "Paper", "Scissors"]:
         if history.count(gesture) >= MIN_GESTURE_VOTES:
             return gesture
-        
-    return "Unknown"  # If no gesture has enough votes, return "Unknown" 
-            
+    return "Unknown"  # If no gesture has enough votes, return "Unknown"
+
 #Determine the game status based on the hand gestures of both players
 def game_status(hand1, hand2):
     if hand1 == "Unknown" or hand2 == "Unknown":
@@ -75,13 +73,12 @@ def game_status(hand1, hand2):
         return "Player 1 Wins"
     else:
         return "Player 2 Wins"
-    
-    
+
 def assign_players(multi_hand_landmarks):
     if not multi_hand_landmarks:
         return []
     hands = sorted(multi_hand_landmarks, key=lambda h: h.landmark[0].x ) #0 = wrist landmark
-    
+
     if len(hands) == 2:
         return [(1, hands[0]), (2, hands[1])]
     if len(hands) == 1:
@@ -91,10 +88,10 @@ def assign_players(multi_hand_landmarks):
 def score_panel_background(frame):
     panel_width = min(520, frame.shape[1])
     panel_height = min(145, frame.shape[0])
-    
+
     roi = frame[0:panel_height, 0:panel_width]
     overlay = roi.copy()
-    
+
     cv2.rectangle(overlay, (0, 0), (panel_width, panel_height), (20, 20, 20), -1)
     cv2.addWeighted(overlay, 0.55, roi, 0.45, 0, roi)
 
@@ -102,21 +99,21 @@ def score_panel_background(frame):
 def run_hand_tracking():
     #Opening Video Capture
     cam = cv2.VideoCapture(1)
-    
+
     p1_gesture_history = deque(maxlen=GESTURE_WINDOW)
     p2_gesture_history = deque(maxlen=GESTURE_WINDOW)
-    
+
     #My Round's state
     game_state = "WAITING"
     countdown_start_time = None
     result_display_start_time = None
-    
+
     #Storing the gestures captured at the end of the countdown
     round_hand1 = "Unknown"
     round_hand2 = "Unknown"
     game_result = ""
     ready_start_time = None  # Track the time when both players are ready
-    
+
     if not cam.isOpened():
         print("Error: Phone couldnt broadcast video")
         cam.release()
@@ -133,20 +130,20 @@ def run_hand_tracking():
             if not success:
                 print("Empty Frame")
                 break
-            
+
             game_result = ""
             hand1 = "Unknown"
             hand2 = "Unknown"
-            
+
             p1_ready = False
             p2_ready = False
-            
+
             frame = cv2.flip(frame, 1)
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             results = hands.process(frame_rgb)
 
             detected_hands = results.multi_hand_landmarks or []
-            
+
             players = assign_players(detected_hands)
             for player_num, hand_landmarks in players:
                 mp_drawing.draw_landmarks(
@@ -156,22 +153,22 @@ def run_hand_tracking():
                     landmark_drawing_spec=mp_drawing_styles.get_default_hand_landmarks_style(),
                     connection_drawing_spec=mp_drawing_styles.get_default_hand_connections_style(),
                 )
-                
-            
+
+
                 if player_num == 1:
                     hand1 = hand_status(hand_landmarks)
                     p1_ready = is_ready_gesture(hand_landmarks)
                 else:
                     hand2 = hand_status(hand_landmarks)
                     p2_ready = is_ready_gesture(hand_landmarks)
-                    
+
             p1_stabilized_gesture = stabilize_gesture(p1_gesture_history, hand1)
             p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)
-            
+
             #Waiting until players have stabilized gestures to start the countdown
             if game_state == "WAITING":
                 game_result = "Show Open Hands to Start"
-                
+
                 if p1_ready and p2_ready:
                     if ready_start_time is None:
                         ready_start_time = time.monotonic()
@@ -180,17 +177,17 @@ def run_hand_tracking():
                         countdown_start_time = time.monotonic()
                         ready_start_time = None
                         game_result = "Get Ready!!"
-                        
+
                 else:
-                    ready_start_time = None    
-                        
-                    
-            
+                    ready_start_time = None
+
+
+
             #Once the countdown starts, display the countdown timer and determine the game result when the countdown ends``  
             elif game_state == "COUNTDOWN":
                 elapsed_time = time.monotonic() - countdown_start_time
                 remaining_time = COUNT_DOWN - int(elapsed_time)
-                
+
                 if remaining_time > 0:
                     game_result = f"Countdown: {remaining_time}"
                 else:
@@ -211,15 +208,14 @@ def run_hand_tracking():
                     game_result = ""
             #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
-            
+
             if "cannot" in game_result:
                 status_color = RED
             elif game_state == "RESULT_DISPLAY":
                 status_color = GREEN
             else:
                 status_color = YELLOW
-            
-            
+
 
             #Display the hand gestures and game status on the frame
             cv2.putText(frame, f"Player 1: {p1_stabilized_gesture}", (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.75, P1_COLOUR, 2, cv2.LINE_AA)
@@ -227,14 +223,13 @@ def run_hand_tracking():
             cv2.putText(frame, f"Game Status: {game_result}", (10, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.6, status_color, 2, cv2.LINE_AA)
             #This finally displays the frame with the hand tracking and game status
             cv2.imshow("Hand Tracking , Now ROCK PAPER SCISSORS", frame)
-                    
 
-           #Quit the program when esc is pressed
+            #Quit the program when esc is pressed
             if cv2.waitKey(27) == 27:  # ESC key
                 break
     #Closing the video capture and destroying all windows
     cam.release()
     cv2.destroyAllWindows()
-    
+
 if __name__ == "__main__":
     run_hand_tracking()
