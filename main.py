@@ -212,8 +212,6 @@ def run_hand_tracking():
             #The dark overlay panel for displaying the score and game status
             score_panel_background(frame)
             
-            
-            
             if "cannot" in game_result:
                 status_color = RED
             elif game_state == "RESULT_DISPLAY":
@@ -228,7 +226,7 @@ def run_hand_tracking():
             cv2.putText(frame, f"Player 2: {p2_stabilized_gesture}", (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.75, P2_COLOUR, 2, cv2.LINE_AA)
             cv2.putText(frame, f"Game Status: {game_result}", (10, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.6, status_color, 2, cv2.LINE_AA)
             #This finally displays the frame with the hand tracking and game status
-            cv2.imshow("Hand Tracking , Now ROCK PAPER SCISSORS", frame)        
+            cv2.imshow("Hand Tracking , Now ROCK PAPER SCISSORS", frame)
                     
 
            #Quit the program when esc is pressed
@@ -239,6 +237,4 @@ def run_hand_tracking():
     cv2.destroyAllWindows()
     
 if __name__ == "__main__":
-    run_hand_tracking()    
-
-    
+    run_hand_tracking()
