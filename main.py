@@ -16,7 +16,7 @@ EXTENDED_RATIO = 1.15
 #Round timing
 COUNT_DOWN = 3
 RESULT_DISPLAY_TIME = 3
-READY_HOLD_TIME = 1.0 
+READY_HOLD_TIME = 1.0
 
 #Gesture Stabilization Via Frames
 GESTURE_WINDOW = 5
@@ -35,8 +35,8 @@ def distance(point1, point2):
 
 #Check if a finger is extended or not using the distance between the tip and Pip of the finger
 #compared to the distance between the Pip and wrist
-def is_finger_extended(handlandmarks):
-    lm = handlandmarks.landmark
+def is_finger_extended(hand_landmarks):
+    lm = hand_landmarks.landmark
     wrist = lm[0]
     return [distance(lm[tip], wrist) > distance(lm[pip], wrist) * EXTENDED_RATIO for tip, pip in FINGER]
 
@@ -127,7 +127,7 @@ def run_hand_tracking():
         max_num_hands=2,
         min_detection_confidence=0.5,
         min_tracking_confidence=0.5
-    ) as hands:     
+    ) as hands:
         while cam.isOpened():
             success, frame = cam.read()
             if not success:
@@ -136,10 +136,10 @@ def run_hand_tracking():
             
             game_result = ""
             hand1 = "Unknown"
-            hand2 = "Unknown" 
+            hand2 = "Unknown"
             
             p1_ready = False
-            p2_ready = False  
+            p2_ready = False
             
             frame = cv2.flip(frame, 1)
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -166,7 +166,7 @@ def run_hand_tracking():
                     p2_ready = is_ready_gesture(hand_landmarks)
                     
             p1_stabilized_gesture = stabilize_gesture(p1_gesture_history, hand1)
-            p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)        
+            p2_stabilized_gesture = stabilize_gesture(p2_gesture_history, hand2)
             
             #Waiting until players have stabilized gestures to start the countdown
             if game_state == "WAITING":
