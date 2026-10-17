@@ -3,6 +3,7 @@ import mediapipe as mp
 import time
 from collections import deque
 
+
 mp_hands = mp.solutions.hands
 mp_drawing = mp.solutions.drawing_utils
 mp_drawing_styles = mp.solutions.drawing_styles
@@ -85,6 +86,7 @@ def assign_players(multi_hand_landmarks):
         return [(1 if hands[0].landmark[0].x < 0.5 else 2, hands[0])]
     return[]
 
+#score panel background
 def score_panel_background(frame):
     panel_width = min(520, frame.shape[1])
     panel_height = min(145, frame.shape[0])
@@ -96,6 +98,7 @@ def score_panel_background(frame):
     cv2.addWeighted(overlay, 0.55, roi, 0.45, 0, roi)
 
 
+#Main Function
 def run_hand_tracking():
     #Opening Video Capture
     cam = cv2.VideoCapture(1)
@@ -115,7 +118,7 @@ def run_hand_tracking():
     ready_start_time = None  # Track the time when both players are ready
 
     if not cam.isOpened():
-        print("Error: Phone couldnt broadcast video")
+        print("Error: Phone couldn't broadcast video")
         cam.release()
         return
 
