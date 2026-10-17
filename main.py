@@ -18,7 +18,7 @@ COUNT_DOWN = 3
 RESULT_DISPLAY_TIME = 3
 READY_HOLD_TIME = 1.0 
 
-#Gesture Stabilisation Via Frames
+#Gesture Stabilization Via Frames
 GESTURE_WINDOW = 5
 MIN_GESTURE_VOTES = 4
 
@@ -61,9 +61,9 @@ def stabilize_gesture(history, new_gesture):
     
     for gesture in ["Rock", "Paper", "Scissors"]:
         if history.count(gesture) >= MIN_GESTURE_VOTES:
-            return gesture  
+            return gesture
         
-    return "Unknown"  # If no gesture has enough votes, return "Unknown"    
+    return "Unknown"  # If no gesture has enough votes, return "Unknown" 
             
 #Determine the game status based on the hand gestures of both players
 def game_status(hand1, hand2):
