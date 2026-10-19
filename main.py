@@ -228,7 +228,7 @@ def run_hand_tracking():
             cv2.imshow("Hand Tracking , Now ROCK PAPER SCISSORS", frame)
 
             #Quit the program when esc is pressed
-            if cv2.waitKey(27) == 27:  # ESC key
+            if cv2.waitKey(1) & 0xFF == 27:  # ESC key
                 break
     #Closing the video capture and destroying all windows
     cam.release()
